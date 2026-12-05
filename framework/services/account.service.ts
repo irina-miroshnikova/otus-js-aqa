@@ -1,4 +1,4 @@
-import config from '../config/config.ts'
+import config from '../config/config'
 
 export type UserCredentials = {
   userName: string

@@ -1,5 +1,5 @@
 import { describe, test, expect } from '@jest/globals'
-import { fullTrim, nameIsValid, getTotal } from '../src/app.ts'
+import { fullTrim, nameIsValid, getTotal } from '../src/app'
 
 describe('fullTrim', () => {
   test('удаляет пробелы в начале, внутри и в конце строки', () => {

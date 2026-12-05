@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from '@jest/globals'
-import config from '../framework/config/config.ts'
-import AccountService, { type UserCredentials } from '../framework/services/account.service.ts'
+import config from '../framework/config/config'
+import AccountService, { type UserCredentials } from '../framework/services/account.service'
 
 type UserToDelete = UserCredentials & { userId: string }
 

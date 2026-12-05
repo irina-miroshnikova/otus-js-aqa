@@ -1,8 +1,8 @@
 import { describe, expect, test } from '@jest/globals'
-import config from '../framework/config/config.ts'
-import bookSchema from '../framework/schemas/book.schema.ts'
-import AccountService from '../framework/services/account.service.ts'
-import BookStoreService from '../framework/services/bookstore.service.ts'
+import config from '../framework/config/config'
+import bookSchema from '../framework/schemas/book.schema'
+import AccountService from '../framework/services/account.service'
+import BookStoreService from '../framework/services/bookstore.service'
 import Ajv from 'ajv'
 import addFormats from 'ajv-formats'
 type UserProfile = {

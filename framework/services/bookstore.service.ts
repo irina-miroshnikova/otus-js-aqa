@@ -1,4 +1,4 @@
-import config from '../config/config.ts'
+import config from '../config/config'
 
 const BookStoreService = {
   replaceBook(userId: string, oldIsbn: string, newIsbn: string, token: string) {
