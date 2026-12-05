@@ -1,0 +1,10 @@
+node_modules
+.idea
+.vscode
+.git
+reports
+coverage
+.env
+.env.*
+!.env.example
+*.log
