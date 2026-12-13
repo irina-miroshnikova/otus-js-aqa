@@ -6,7 +6,7 @@
   "scripts": {
     "lint:ci": "prettier . --check",
     "lint": "prettier . --write",
-    "test": "jest",
+    "test": "node --env-file-if-exists=.env ./node_modules/jest/bin/jest.js",
     "type-check": "tsc --noEmit"
   },
   "repository": {
