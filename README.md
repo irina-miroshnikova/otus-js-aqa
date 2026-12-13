@@ -66,3 +66,29 @@ docker run --rm --mount "type=bind,source=$((Resolve-Path ./reports/docker-bind)
 - HTML reports were successfully extracted using `docker cp` and preserved using a bind mount.
 
 Execution times are indicative because Node.js and npm versions differ, the number of runs is limited, and API tests depend on an external service.
+## Environment Configuration
+
+The framework supports environment variables for test configuration.
+
+| Variable | Default value | Description |
+|---|---|---|
+| API_BASE_URL | https://bookstore.demoqa.com | Target API URL |
+| TEST_USER_PREFIX | otus_services | Test username prefix |
+
+To configure the local environment, copy `.env.example` to `.env`.
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The `.env` file is optional and is excluded from Git and Docker build context.
+
+Test passwords are generated dynamically using the Node.js crypto module.
+
+Environment variables can also be passed directly to Docker:
+
+```bash
+docker run --rm -e TEST_USER_PREFIX=otus_docker otus-qajs sh -c "npm test"
+```
