@@ -46,3 +46,12 @@ jobs:
 
       - name: Run tests
         run: npm test -- --ci
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: jest-html-report
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error
