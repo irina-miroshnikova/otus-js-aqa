@@ -11,6 +11,10 @@
 - Ajv
 - Jest HTML Reporters
 - Docker
+- GitHub Actions
+- GitHub Pages
+- Telegram Bot API
+- Prettier
 
 ## Local Test Execution
 
@@ -92,3 +96,91 @@ Environment variables can also be passed directly to Docker:
 ```bash
 docker run --rm -e TEST_USER_PREFIX=otus_docker otus-qajs sh -c "npm test"
 ```
+## CI/CD Pipeline
+
+The CI/CD pipeline is implemented using GitHub Actions.
+
+### Workflow Triggers
+
+- Push
+- Pull Request
+- Manual execution (workflow_dispatch)
+
+### Pipeline Architecture
+
+| Job | Responsibility |
+|---|---|
+| code-quality | Prettier and TypeScript checks |
+| test | Jest tests and HTML report generation |
+| deploy | HTML report publication to GitHub Pages |
+| notification | Telegram notifications with execution results |
+
+Code quality checks and automated tests run in parallel.
+
+Deployment requires successful completion of both jobs.
+
+HTML reports are uploaded as artifacts even when tests fail, provided that the report is generated. Artifacts are retained for 14 days.
+
+Deployment and Telegram notifications are enabled for the `develop` and `task/ci-cd` branches, excluding pull request events.
+
+### GitHub Pages
+
+[Latest published HTML Test Report](https://irina-miroshnikova.github.io/otus-js-aqa/)
+
+Only reports from successful quality checks and test runs are published.
+
+### Telegram Integration
+
+Notifications include:
+
+- Pipeline status
+- Repository and branch
+- Code quality status
+- Test execution status
+- Deployment status
+- Workflow run link
+- HTML report link after successful deployment
+
+### Security Configuration
+
+Telegram credentials are stored in GitHub Repository Secrets:
+
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
+
+Secret values are not stored in the repository.
+
+Deployment is restricted to selected branches.
+
+### Pipeline Validation
+
+| Scenario | Code Quality | Tests | Deploy | Notification | Result |
+|---|---|---|---|---|---|
+| Positive | Success | Success | Success | Success | Passed |
+| Negative | Success | Failure | Skipped | Success | Passed |
+| Recovery | Success | Success | Success | Success | Passed |
+
+Execution evidence:
+
+- [Positive scenario — CI #7](https://github.com/irina-miroshnikova/otus-js-aqa/actions/runs/49123539162)
+- [Negative scenario — CI #8](https://github.com/irina-miroshnikova/otus-js-aqa/actions/runs/49124312745)
+- [Recovery scenario — CI #9](https://github.com/irina-miroshnikova/otus-js-aqa/actions/runs/49124503058)
+
+The negative scenario was verified using a temporary test with an intentionally failing assertion.
+
+The temporary test was removed after validation.
+
+Final recovery results:
+
+- Test Suites: 3/3 passed
+- Tests: 31/31 passed
+- HTML report generated and uploaded
+- GitHub Pages deployment successful
+- Telegram notification delivered
+
+### Current Limitations
+
+- Manual execution is configured but has not been verified because the workflow is not yet available in the default branch.
+- API tests depend on the availability of an external service.
+- GitHub Pages displays the latest successfully published report.
+- Public reports must not contain sensitive data.

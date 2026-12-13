@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check code formatting
+        run: npm run lint:ci
+
+      - name: Check TypeScript
+        run: npm run type-check
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test -- --ci
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: jest-html-report
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error
+
+  deploy:
+    needs: [code-quality, test]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/task/ci-cd' || github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    steps:
+      - name: Download HTML report
+        uses: actions/download-artifact@v7
+        with:
+          name: jest-html-report
+          path: reports/
+
+      - name: Prepare report for publication
+        run: cp reports/report.html reports/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: reports/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  notification:
+    needs: [code-quality, test, deploy]
+    if: always() && !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/task/ci-cd' || github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-latest
+
+    permissions: {}
+
+    steps:
+      - name: Send Telegram notification
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          QUALITY_STATUS: ${{ needs.code-quality.result }}
+          TEST_STATUS: ${{ needs.test.result }}
+          DEPLOY_STATUS: ${{ needs.deploy.result }}
+        run: |
+          if [[ "$QUALITY_STATUS" == "success" && "$TEST_STATUS" == "success" && "$DEPLOY_STATUS" == "success" ]]; then
+            STATUS="✅ SUCCESS"
+          else
+            STATUS="❌ FAILURE"
+          fi
+
+          MESSAGE="CI Pipeline — $STATUS
+          Repository: $GITHUB_REPOSITORY
+          Branch: $GITHUB_REF_NAME
+          Code Quality: $QUALITY_STATUS
+          Tests: $TEST_STATUS
+          Deployment: $DEPLOY_STATUS
+
+          Pipeline: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+          if [[ "$DEPLOY_STATUS" == "success" ]]; then
+            MESSAGE="$MESSAGE
+
+          HTML Report: https://irina-miroshnikova.github.io/otus-js-aqa/"
+          fi
+
+          curl --fail --silent --show-error --max-time 30 \
+            --output /dev/null \
+            --request POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}"
