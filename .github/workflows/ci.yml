@@ -55,3 +55,40 @@ jobs:
           path: reports/
           retention-days: 14
           if-no-files-found: error
+
+  deploy:
+    needs: [code-quality, test]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/task/ci-cd' || github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    steps:
+      - name: Download HTML report
+        uses: actions/download-artifact@v7
+        with:
+          name: jest-html-report
+          path: reports/
+
+      - name: Prepare report for publication
+        run: cp reports/report.html reports/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: reports/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
