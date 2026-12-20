@@ -180,6 +180,10 @@ Final recovery results:
 - GitHub Pages deployment successful
 - Telegram notification delivered
 
+### Parallel Checks Validation
+
+CI #14 confirmed that a Prettier formatting failure does not block TypeScript checks or Jest tests. The HTML report artifact was successfully uploaded.
+
 ### Current Limitations
 
 - Manual execution is configured but has not been verified because the workflow is not yet available in the default branch.
