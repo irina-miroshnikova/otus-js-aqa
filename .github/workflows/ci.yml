@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  code-quality:
+  code-style:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,6 +24,22 @@ jobs:
 
       - name: Check code formatting
         run: npm run lint:ci
+
+  type-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Check TypeScript
         run: npm run type-check
@@ -57,7 +73,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    needs: [code-quality, test]
+    needs: [code-style, type-check, test]
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/task/ci-cd' || github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
 
@@ -94,7 +110,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   notification:
-    needs: [code-quality, test, deploy]
+    needs: [code-style, type-check, test, deploy]
     if: always() && !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/task/ci-cd' || github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
 
@@ -105,11 +121,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          QUALITY_STATUS: ${{ needs.code-quality.result }}
+          STYLE_STATUS: ${{ needs.code-style.result }}
+          TYPE_STATUS: ${{ needs.type-check.result }}
           TEST_STATUS: ${{ needs.test.result }}
           DEPLOY_STATUS: ${{ needs.deploy.result }}
         run: |
-          if [[ "$QUALITY_STATUS" == "success" && "$TEST_STATUS" == "success" && "$DEPLOY_STATUS" == "success" ]]; then
+          if [[ "$STYLE_STATUS" == "success" && "$TYPE_STATUS" == "success" && "$TEST_STATUS" == "success" && "$DEPLOY_STATUS" == "success" ]]; then
             STATUS="✅ SUCCESS"
           else
             STATUS="❌ FAILURE"
@@ -118,7 +135,8 @@ jobs:
           MESSAGE="CI Pipeline — $STATUS
           Repository: $GITHUB_REPOSITORY
           Branch: $GITHUB_REF_NAME
-          Code Quality: $QUALITY_STATUS
+          Code Style: $STYLE_STATUS
+          TypeScript: $TYPE_STATUS
           Tests: $TEST_STATUS
           Deployment: $DEPLOY_STATUS
 
