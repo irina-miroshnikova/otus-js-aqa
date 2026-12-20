@@ -110,14 +110,15 @@ The CI/CD pipeline is implemented using GitHub Actions.
 
 | Job | Responsibility |
 |---|---|
-| code-quality | Prettier and TypeScript checks |
+| code-style | Prettier formatting check |
+| type-check | TypeScript type checking |
 | test | Jest tests and HTML report generation |
 | deploy | HTML report publication to GitHub Pages |
 | notification | Telegram notifications with execution results |
 
-Code quality checks and automated tests run in parallel.
+Code formatting, TypeScript checks, and automated tests run independently and in parallel.
 
-Deployment requires successful completion of both jobs.
+Deployment requires successful completion of all three jobs.
 
 HTML reports are uploaded as artifacts even when tests fail, provided that the report is generated. Artifacts are retained for 14 days.
 
@@ -135,7 +136,8 @@ Notifications include:
 
 - Pipeline status
 - Repository and branch
-- Code quality status
+- Code style status
+- TypeScript check status
 - Test execution status
 - Deployment status
 - Workflow run link
@@ -153,7 +155,7 @@ Secret values are not stored in the repository.
 Deployment is restricted to selected branches.
 
 ### Pipeline Validation
-
+Initial validation results before splitting the code-quality job:
 | Scenario | Code Quality | Tests | Deploy | Notification | Result |
 |---|---|---|---|---|---|
 | Positive | Success | Success | Success | Success | Passed |
