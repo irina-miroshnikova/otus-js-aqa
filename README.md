@@ -17,6 +17,7 @@
 - Prettier
 
 ## Local Test Execution
+Node.js 24.19.0 is used consistently across local, Docker, and CI environments.
 
 ```bash
 npm ci
@@ -52,7 +53,7 @@ New-Item -ItemType Directory -Force -Path reports/docker-bind
 docker run --rm --mount "type=bind,source=$((Resolve-Path ./reports/docker-bind).Path),target=/app/reports" otus-qajs sh -c "npm test"
 ```
 
-## Test Execution Results
+## Historical Docker Test Execution Results
 
 | Environment | Node.js | Tests | Jest Time |
 |---|---|---|---:|
