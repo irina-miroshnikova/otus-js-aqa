@@ -15,6 +15,7 @@
 - GitHub Pages
 - Telegram Bot API
 - Prettier
+- Playwright
 
 ## Local Test Execution
 Node.js 24.19.0 is used consistently across local, Docker, and CI environments.
@@ -23,6 +24,25 @@ Node.js 24.19.0 is used consistently across local, Docker, and CI environments.
 npm ci
 npm test
 ```
+## UI Test Execution
+
+UI tests cover the DemoQA Book Store application using Playwright and Jest.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:ui
+```
+
+UI tests run in headless Chromium with an isolated browser context for each test.
+
+| Command | Test scope | HTML report |
+|---|---|---|
+| `npm test` | Unit and API tests | `reports/report.html` |
+| `npm run test:ui` | UI functional tests | `reports/ui/report.html` |
+
+UI tests use a separate Jest configuration (`jest.ui.config.js`).
+UI-specific Docker and CI/CD execution is not configured yet.
 
 ## Docker Test Execution
 
